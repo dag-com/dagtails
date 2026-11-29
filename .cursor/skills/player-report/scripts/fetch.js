@@ -36,9 +36,11 @@ function extractJson(text) {
   return JSON.parse(text.slice(start, end + 1));
 }
 
+// Newer Supabase CLI requires an explicit confirm when -o json cannot prompt.
+// --yes unblocks CI / non-interactive runs (snapshot.sql is a read-only select).
 const cmd = dbUrl
-  ? `npx --yes supabase db query --db-url ${quote(dbUrl)} -f ${quote(sqlPath)} -o json`
-  : `npx --yes supabase db query --linked -f ${quote(sqlPath)} -o json`;
+  ? `npx --yes supabase db query --yes --db-url ${quote(dbUrl)} -f ${quote(sqlPath)} -o json`
+  : `npx --yes supabase db query --yes --linked -f ${quote(sqlPath)} -o json`;
 
 let stdout;
 try {

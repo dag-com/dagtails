@@ -59,7 +59,7 @@ function quote(value) {
 function runSql(sql) {
   const tmp = path.join(os.tmpdir(), `dagtails-users-${Date.now()}.sql`);
   fs.writeFileSync(tmp, sql, "utf8");
-  const cmd = `npx --yes supabase db query --linked -f ${quote(tmp)} -o json`;
+  const cmd = `npx --yes supabase db query --yes --linked -f ${quote(tmp)} -o json`;
   try {
     const stdout = execSync(cmd, {
       cwd: repoRoot,
@@ -94,7 +94,7 @@ function ensureTable() {
   if (id) return;
   process.stderr.write("beta_testers missing — applying supabase/schema.sql\n");
   try {
-    execSync("npx --yes supabase db query --linked -f supabase/schema.sql", {
+    execSync("npx --yes supabase db query --yes --linked -f supabase/schema.sql", {
       cwd: repoRoot,
       encoding: "utf8",
       windowsHide: true,

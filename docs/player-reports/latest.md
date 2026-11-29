@@ -3,15 +3,15 @@
 
 **Most recorded play is automated testing, not testers**
 
-Source: live game events · 2026-08-04 to 2026-10-05 (UTC) · pulled 2026-11-01T13:54:34Z
+Source: live game events · 2026-08-04 to 2026-11-29 (UTC) · pulled 2026-11-29T18:33:53Z
 
 ## At a glance
 
-- **Opened the game:** 2,526
-- **Finished a drink:** 566
-- **Left without serving:** 6
+- **Opened the game:** 2,532
+- **Finished a drink:** 568
+- **Left without serving:** 7
 - **Signed-in players:** 80
-- **Phones / browsers we can tell apart:** 16
+- **Phones / browsers we can tell apart:** 18
 
 > **Automated test days** (not real testers): 2026-08-08, 2026-08-16, 2026-08-18, 2026-08-24. Ignore spikes on those dates.
 
@@ -58,15 +58,21 @@ Source: live game events · 2026-08-04 to 2026-10-05 (UTC) · pulled 2026-11-01T
 | 2026-10-02 | 0 | 0 | 0 | Quiet / possible people |
 | 2026-10-03 | 0 | 0 | 0 | Quiet / possible people |
 | 2026-10-05 | 0 | 0 | 0 | Quiet / possible people |
+| 2026-11-01 | 1 | 0 | 0 | Quiet / possible people |
+| 2026-11-17 | 0 | 0 | 0 | Quiet / possible people |
+| 2026-11-24 | 2 | 3 | 2 | Quiet / possible people |
+| 2026-11-25 | 0 | 0 | 0 | Quiet / possible people |
+| 2026-11-28 | 2 | 0 | 0 | Quiet / possible people |
+| 2026-11-29 | 1 | 0 | 0 | Quiet / possible people |
 
 ## Did they finish the drink?
 
 | Stars | Drinks served |
 | --- | --- |
 | 0 stars | 10 |
-| 1 stars | 10 |
+| 1 stars | 11 |
 | 2 stars | 14 |
-| 3 stars | 532 |
+| 3 stars | 533 |
 
 Almost every served drink is 3 stars on the first teaching level. That usually means automated tests, not expert players.
 
@@ -76,10 +82,10 @@ What people start, finish, and skip. Zeros mean that mode was available and nobo
 
 | Mode | Started | Finished | Left unfinished | People |
 | --- | --- | --- | --- | --- |
-| Bar-hop journey | 1,173 | 548 | 4 | 996 |
+| Bar-hop journey | 1,175 | 550 | 4 | 996 |
 | Mixologist | 41 | 36 | 0 | 21 |
 | Endless shift | 6 | 2 | 0 | 3 |
-| Training | 3 | 1 | 1 | 3 |
+| Training | 4 | 1 | 2 | 4 |
 | Cocktail of the Day | 16 | 15 | 1 | 6 |
 | My Bar challenge | 0 | 0 | 0 | 0 |
 
@@ -90,11 +96,10 @@ Nobody started: My Bar challenge.
 | Bar | Drinks started |
 | --- | --- |
 | The Snug | 1,017 |
-| Zavod | 39 |
+| Zavod | 41 |
 | La Cantina | 10 |
 | Aperitivo | 88 |
-| Casa Caña | 1 |
-| Casa Caña | 0 |
+| Casa Caña | 2 |
 | Speakeasy | 15 |
 | Le Boudoir | 1 |
 | The Still | 0 |
@@ -108,7 +113,7 @@ Every lesson type, including unused. Zeros mean that level was available and nob
 
 | Teaching level | Drinks started |
 | --- | --- |
-| Guess | 1,192 |
+| Guess | 1,194 |
 | Pour | 0 |
 | Mix | 0 |
 | Garnish | 0 |
@@ -122,7 +127,7 @@ Every lesson type, including unused. Zeros mean that level was available and nob
 | Gin & Tonic | Guess | 887 |
 | Tom Collins | Guess | 122 |
 | Mimosa | Guess | 87 |
-| Black Russian | Guess | 13 |
+| Black Russian | Guess | 14 |
 | unknown | Sandbox | 9 |
 | Bramble | Guess | 8 |
 | Screwdriver | Guess | 7 |
@@ -132,14 +137,14 @@ Every lesson type, including unused. Zeros mean that level was available and nob
 
 | Button | Taps |
 | --- | --- |
-| Start the journey | 21 |
+| Start the journey | 23 |
 | Mixologist | 5 |
 | Endless shift | 4 |
-| Training | 1 |
+| Training | 2 |
 | Cocktail of the Day | 15 |
 | Badges | 2 |
 | How to play | 0 |
-| Settings | 6 |
+| Settings | 8 |
 | Profile | 0 |
 
 ## Did they skip the intro?
@@ -156,7 +161,7 @@ On a first visit (not replay from Settings): **0%** skipped.
 
 ## Who left without serving
 
-**0.5%** of drinks that were started were left without serving (6 of 1,202).
+**0.6%** of drinks that were started were left without serving (7 of 1,205).
 **0.4%** of people who started a drink left at least one unfinished.
 
 From where in the pour:
@@ -164,32 +169,32 @@ From where in the pour:
 | Where they were | Times left | Share |
 | --- | --- | --- |
 | Choosing a glass | 0 | 0% |
-| Pouring | 6 | 100% |
+| Pouring | 7 | 100% |
 | Picking a mix method | 0 | 0% |
 | Adding a garnish | 0 | 0% |
 
 | How they left | Times |
 | --- | --- |
 | Quit | 0 |
-| Back on the first step | 6 |
+| Back on the first step | 7 |
 
 ## Who went back to the home screen
 
-**8** people went back to the home screen **24** times.
+**8** people went back to the home screen **29** times.
 
 | Came from | Times | People | Share of returns |
 | --- | --- | --- | --- |
-| The map | 7 | 5 | 29.2% |
-| Mixing a drink | 3 | 3 | 12.5% |
+| The map | 9 | 5 | 31% |
+| Mixing a drink | 4 | 4 | 13.8% |
 | Mixologist | 0 | 0 | 0% |
 | After inventing a drink | 0 | 0 | 0% |
-| Settings | 5 | 2 | 20.8% |
+| Settings | 7 | 2 | 24.1% |
 | Shop | 0 | 0 | 0% |
-| Badges | 2 | 2 | 8.3% |
+| Badges | 2 | 2 | 6.9% |
 | End of the crawl | 0 | 0 | 0% |
 | Endless shift | 0 | 0 | 0% |
 | My bar | 0 | 0 | 0% |
-| After serving | 7 | 6 | 29.2% |
+| After serving | 7 | 6 | 24.1% |
 | Community | 0 | 0 | 0% |
 | Leaderboard | 0 | 0 | 0% |
 | Recipe book | 0 | 0 | 0% |
@@ -225,6 +230,8 @@ Drink families they invented:
 | What | Count |
 | --- | --- |
 | Shop opens | 5 |
+| Shop items added | 0 |
+| Shop demo checkouts | 2 |
 | Shared to Community | 1 |
 
 ## What this means

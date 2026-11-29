@@ -33,7 +33,6 @@ module.exports = {
     { id: "cantina", label: "La Cantina" },
     { id: "aperitivo", label: "Aperitivo" },
     { id: "casa_cana", label: "Casa Caña" },
-    { id: "floridita", label: "Casa Caña" },
     { id: "speakeasy", label: "Speakeasy" },
     { id: "boudoir", label: "Le Boudoir" },
     { id: "still", label: "The Still" },
