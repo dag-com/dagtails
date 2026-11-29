@@ -554,6 +554,21 @@ function ensureSession() {
   sessionLastActive = now;
 }
 
+const PLAYTEST_KEY = "dagtails_playtest_run";
+function getPlaytestRun() {
+  try {
+    const q = new URLSearchParams(location.search || "");
+    const fromUrl = (q.get("playtest") || "").trim();
+    if (fromUrl) {
+      sessionStorage.setItem(PLAYTEST_KEY, fromUrl);
+      return fromUrl;
+    }
+    return (sessionStorage.getItem(PLAYTEST_KEY) || "").trim() || null;
+  } catch (e) {
+    return null;
+  }
+}
+
 function superProps() {
   let pointer = "fine";
   try { pointer = window.matchMedia("(pointer: coarse)").matches ? "coarse" : "fine"; } catch (e) { /* ignore */ }
@@ -561,11 +576,12 @@ function superProps() {
   const p = getProfile();
   let cleared = 0;
   try { cleared = getMap().cleared || 0; } catch (e) { /* ignore */ }
-  let automation = false;
-  try { automation = !!navigator.webdriver; } catch (e) { /* ignore */ }
+  const playtestRun = getPlaytestRun();
+  let automation = !!playtestRun;
+  try { if (navigator.webdriver) automation = true; } catch (e) { /* ignore */ }
   let host = "";
   try { host = location.hostname || ""; } catch (e) { /* ignore */ }
-  return {
+  const props = {
     device_id: getDeviceId(),
     session: sessionId,
     session_id: sessionId,
@@ -581,6 +597,8 @@ function superProps() {
     automation,
     host,
   };
+  if (playtestRun) props.playtest_run = playtestRun;
+  return props;
 }
 
 function track(name, props = {}) {
@@ -590,7 +608,7 @@ function track(name, props = {}) {
     const log = getAnalyticsLog();
     log.push({ name, props: merged, t: Date.now() });
     localStorage.setItem(ANALYTICS_KEY, JSON.stringify(log.slice(-ANALYTICS_MAX)));
-    Backend.logEvent(name, merged);
+    if (!merged.playtest_run) Backend.logEvent(name, merged);
   } catch (e) { /* ignore */ }
 }
 
@@ -4976,11 +4994,7 @@ function revealResultVerdict(result, recipe) {
   const shopBtn = $("#btn-result-shop");
   mapBtn.style.display = "none";
   nextBtn.style.display = "";
-  if (shopBtn) {
-    const gearInPlay = TOOLS_ENABLED || GLASS_ENABLED || GARNISH_ENABLED
-      || state.mode === "mixologist" || state.mode === "endless";
-    shopBtn.style.display = (state.mode === "cotd" || !gearInPlay) ? "none" : "";
-  }
+  if (shopBtn) shopBtn.style.display = state.mode === "cotd" ? "none" : "";
   if (state.mode === "training") {
     retryBtn.style.display = "";
     retryBtn.textContent = "Try again";
@@ -5541,7 +5555,15 @@ function renderShopScreen() {
         Sound.click();
       } else {
         const item = items.find((i) => shopKey(i) === key);
-        shopCart[key] = item;
+        if (item) {
+          shopCart[key] = item;
+          track("shop_add_item", {
+            item_id: item.id,
+            item_kind: item.kind,
+            price: item.price,
+            recipe_id: shopScopeRecipe && shopScopeRecipe.id ? shopScopeRecipe.id : null,
+          });
+        }
         Sound.click();
       }
       renderShopScreen();

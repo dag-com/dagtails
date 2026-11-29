@@ -239,6 +239,7 @@ test.describe("layout integrity", () => {
     await page.locator("#result-guest-img").waitFor({ state: "visible", timeout: 10_000 });
 
     const report = await page.evaluate(() => window.measureLayout([
+      ["#btn-result-shop", "shop"],
       ["#btn-retry", "retry"],
       ["#btn-next-stage", "next"],
       ["#result-name", "name"],
@@ -249,7 +250,7 @@ test.describe("layout integrity", () => {
       ["#result-customer", "quote"],
       ["#feedback-list", "checklist"],
     ], {
-      pairs: [["retry", "next"]],
+      pairs: [["shop", "retry"], ["retry", "next"], ["shop", "next"]],
       allowAdjacent: true,
       inside: [
         ["guest", "leftCol"],
@@ -257,6 +258,7 @@ test.describe("layout integrity", () => {
         ["leftCol", "stage"],
         ["quote", "leftCol"],
         ["checklist", "stage"],
+        ["shop", "stage"],
         ["retry", "stage"],
         ["next", "stage"],
       ],

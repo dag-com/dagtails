@@ -565,6 +565,8 @@ function renderDay(report) {
       ["What", "Count"],
       [
         ["Shop opens", fmt(side.shop_open || 0)],
+        ["Shop items added", fmt(side.shop_add_item || 0)],
+        ["Shop demo checkouts", fmt(side.shop_checkout || 0)],
         ["Shared to Community", fmt(side.community_share || 0)],
       ]
     )
@@ -983,6 +985,8 @@ function renderDayHtml(report, history, day) {
       ["What", "Count"],
       [
         ["Shop opens", escapeHtml(fmt(side.shop_open || 0))],
+        ["Shop items added", escapeHtml(fmt(side.shop_add_item || 0))],
+        ["Shop demo checkouts", escapeHtml(fmt(side.shop_checkout || 0))],
         ["Shared to Community", escapeHtml(fmt(side.community_share || 0))],
       ]
     )

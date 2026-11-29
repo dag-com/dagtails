@@ -344,6 +344,8 @@ select jsonb_build_object(
     'training_complete', (select count(*)::int from play where name = 'training_complete'),
     'cotd_started', (select count(*)::int from play where name = 'cotd_started'),
     'shop_open', (select count(*)::int from play where name = 'shop_open'),
+    'shop_add_item', (select count(*)::int from play where name = 'shop_add_item'),
+    'shop_checkout', (select count(*)::int from play where name = 'shop_checkout'),
     'community_share', (select count(*)::int from play where name = 'community_share')
   ),
   'platforms', coalesce((

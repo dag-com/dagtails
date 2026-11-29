@@ -50,3 +50,6 @@ mobile/expo-lan-qr.png
 
 # SonarQube scanner working directory
 .scannerwork/
+
+# Local blind-playtest runs (journals, screenshots, reports)
+playtests/

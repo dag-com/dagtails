@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { seedPlayer, gotoHub, openMap, enterStation } = require("./helpers");
+const { seedPlayer, gotoHub, openMap, enterStation, pickIngredients, serveDrink } = require("./helpers");
 
 test.describe("gameplay smoke", () => {
   test("map shows venue hero, CTA, and current bar", async ({ page }) => {
@@ -173,5 +173,113 @@ test.describe("gameplay smoke", () => {
       }
     });
     expect(afterMenu).toContain("menu_return");
+  });
+
+  test("Shop the gear returns on journey result and sends shop analytics", async ({ page }) => {
+    const sentEvents = [];
+    await page.route(/\/rest\/v1\/events(\?|$)/, async (route) => {
+      if (route.request().method() === "POST") {
+        try {
+          const payload = route.request().postDataJSON();
+          if (Array.isArray(payload)) sentEvents.push(...payload);
+          else if (payload) sentEvents.push(payload);
+        } catch (e) { /* ignore */ }
+        return route.fulfill({ status: 201, contentType: "application/json", body: "" });
+      }
+      return route.continue();
+    });
+
+    await seedPlayer(page, { cleared: 0 });
+    await gotoHub(page);
+    await enterStation(page);
+    await pickIngredients(page, ["Gin", "Tonic Water"]);
+    await serveDrink(page);
+
+    const shopBtn = page.locator("#btn-result-shop");
+    await expect(shopBtn).toBeVisible();
+    await expect(shopBtn).toContainText(/Shop the gear/i);
+    await shopBtn.click();
+
+    await expect(page.locator("#screen-shop.is-active")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("#shop-context-label")).toContainText(/Gin & Tonic/i);
+
+    const addBtn = page.locator("#shop-grid .shop-add-btn").first();
+    await expect(addBtn).toBeVisible();
+    await addBtn.click();
+    await expect(page.locator("#btn-shop-checkout")).toBeEnabled();
+    await page.locator("#btn-shop-checkout").click();
+
+    // Flush queued events the same way tab-hide / pagehide does.
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
+    });
+
+    await expect.poll(
+      () => sentEvents.map((e) => e.name),
+      { timeout: 5_000 }
+    ).toEqual(expect.arrayContaining(["shop_open", "shop_add_item", "shop_checkout"]));
+
+    const localLog = await page.evaluate(() => {
+      try {
+        return JSON.parse(localStorage.getItem("dagtails_analytics_log") || "[]");
+      } catch (e) {
+        return [];
+      }
+    });
+    const openEv = localLog.find((e) => e.name === "shop_open");
+    const addEv = localLog.find((e) => e.name === "shop_add_item");
+    const checkoutEv = localLog.find((e) => e.name === "shop_checkout");
+
+    expect(openEv?.props).toMatchObject({ source_screen: "screen-result", recipe_id: "gin_tonic" });
+    expect(addEv?.props).toMatchObject({ recipe_id: "gin_tonic" });
+    expect(addEv?.props?.item_id).toBeTruthy();
+    expect(checkoutEv?.props?.items).toBe(1);
+    expect(checkoutEv?.props?.total).toBeGreaterThan(0);
+    expect(checkoutEv?.props?.item_ids?.length).toBe(1);
+
+    await page.locator("#btn-shop-back").click();
+    await expect(page.locator("#screen-result.is-active")).toBeVisible();
+  });
+
+  test("?playtest= tags local analytics and skips Supabase upload", async ({ page }) => {
+    const sentEvents = [];
+    await page.route(/\/rest\/v1\/events(\?|$)/, async (route) => {
+      if (route.request().method() === "POST") {
+        try {
+          const payload = route.request().postDataJSON();
+          if (Array.isArray(payload)) sentEvents.push(...payload);
+          else if (payload) sentEvents.push(payload);
+        } catch (e) { /* ignore */ }
+        return route.fulfill({ status: 201, contentType: "application/json", body: "" });
+      }
+      return route.continue();
+    });
+
+    await seedPlayer(page, { cleared: 0 });
+    await page.goto("/?playtest=smoke-1");
+    await page.locator("#screen-splash.is-active, #screen-start.is-active").first().waitFor({ state: "visible", timeout: 15_000 });
+    const cont = page.locator("#btn-splash-continue");
+    if (await cont.isVisible().catch(() => false)) {
+      await cont.click();
+    }
+    await page.locator("#screen-start.is-active").waitFor({ state: "visible", timeout: 15_000 });
+
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
+    });
+    await page.waitForTimeout(400);
+
+    const localLog = await page.evaluate(() => {
+      try {
+        return JSON.parse(localStorage.getItem("dagtails_analytics_log") || "[]");
+      } catch (e) {
+        return [];
+      }
+    });
+    const appOpen = localLog.find((e) => e.name === "app_open");
+    expect(appOpen?.props?.automation).toBe(true);
+    expect(appOpen?.props?.playtest_run).toBe("smoke-1");
+    const nonHealthSent = sentEvents.filter((e) => e && e.name !== "backend_health");
+    expect(nonHealthSent).toEqual([]);
   });
 });
