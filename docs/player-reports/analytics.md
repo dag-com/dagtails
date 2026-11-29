@@ -76,7 +76,13 @@ Keep these names. Enrich properties; do not rename unless you also dual-write fo
 | mixologist_started | Hub Mix | cleared_at_unlock | After unlock |
 | mixologist_result | Invent + serve | score, verdict, family, classic — not player drink name | Sandbox quality |
 | shop_open | Open shop | source_screen, recipe_id | Demand |
+| shop_add_item | Add demo cart row | item_id, item_kind, price, recipe_id | Which gear gets tapped |
 | shop_checkout | Demo pay | item_ids, total (intent only) | Would-buy |
+| shop_back | Leave shop | items, empty, recipe_id, return_to | Bounce vs browse |
+| ingredient_add | Catalog tap adds item | item_id, guess, n, mode, recipe_id | Recipe discovery |
+| ingredient_remove | Catalog tap / × removes item | item_id, guess, n, mode, recipe_id | Second thoughts |
+| catalog_category_reveal | Below-fold category scrolled into view | category, via_scroll, recipe_id | Buried syrups/mixers |
+| result_cta | Result action | cta: next\|map\|shop\|retry, stars, recipe_id | Post-serve path |
 | community_share | Share invention | score, family — not display name | Sharing |
 
 ## Event catalog — Phase 1 (in the game now)
@@ -93,7 +99,7 @@ One event per player intent. Mechanics detail sits on serve / left-unfinished, n
 | intro_complete | Last panel done | panels | Story finish |
 | hub_view | Home becomes active | cleared, unlocked_modes | Home reach |
 | hub_cta | Any home button | cta: journey, mix, endless, training, cotd, badges, help, settings, profile | What they tap |
-| map_view | Map shown | venue_id, frontier | Map friction |
+| map_view | Map shown | venue_id, frontier_stage, selected_stage, map_cta_label | Map friction / sticky CTA |
 | map_drink_tap | Path node | recipe_id, venue_id, locked | Replay vs frontier |
 | drink_abandoned | Leave station without serve | last_step, reason, duration_ms, mode, recipe_id | Station leak |
 | menu_return | Back to the home screen | from, mode | Where they left |
@@ -112,11 +118,9 @@ Add only once Phase 1 answers the north-star questions.
 | modes_unlocked | Fired once at 5 clears |
 | badge_unlock | Too rare to be a north star |
 | ticket_flip | Are people reading the recipe? |
-| result_cta | Retry vs Next vs Shop vs Quit after judges |
 | community_view | Feed opened. Always split by underage |
 | community_like | Sharing health |
 | leaderboard_view | Vanity vs return |
-| shop_add_item | Which catalog rows get tapped |
 | boot_ready | First-session length is lying if boot is 8s |
 | rotate_lock_shown | Portrait gate |
 | client_error | name + message_hash only. Never stack traces with player input |

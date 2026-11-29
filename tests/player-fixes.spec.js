@@ -43,8 +43,9 @@ test.describe("player-reported regressions", () => {
 
     expect(report.skipLabel).toMatch(/skip intro/i);
     expect(Math.abs(report.skipH - report.nextH), JSON.stringify(report)).toBeLessThanOrEqual(4);
-    expect(report.nextRound).toBe(true);
+    expect(report.nextRound).toBe(false);
     expect(report.tapContinue).toBe(false);
+    await expect(page.locator("#comic-next")).toContainText(/next/i);
     expect(report.captionOnScreen).toBe(true);
     expect(report.vScroll).toBe(false);
   });

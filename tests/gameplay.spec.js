@@ -241,6 +241,66 @@ test.describe("gameplay smoke", () => {
     await expect(page.locator("#screen-result.is-active")).toBeVisible();
   });
 
+  test("section 7 analytics: ingredients, result CTA, shop back, map CTA label", async ({ page }) => {
+    await seedPlayer(page, { cleared: 0 });
+    await gotoHub(page);
+    await enterStation(page);
+    await pickIngredients(page, ["Gin", "Tonic Water"]);
+    await serveDrink(page);
+
+    await page.locator("#btn-result-shop").click();
+    await expect(page.locator("#screen-shop.is-active")).toBeVisible({ timeout: 10_000 });
+    await page.locator("#btn-shop-back").click();
+    await expect(page.locator("#screen-result.is-active")).toBeVisible();
+
+    await page.locator("#btn-result-map").click();
+    await expect(page.locator("#screen-map.is-active")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("#btn-map-play")).toContainText(/Pour Tom Collins/i);
+
+    const log = await page.evaluate(() => {
+      try {
+        return JSON.parse(localStorage.getItem("dagtails_analytics_log") || "[]");
+      } catch (e) {
+        return [];
+      }
+    });
+    const names = log.map((e) => e.name);
+    expect(names).toEqual(expect.arrayContaining([
+      "ingredient_add",
+      "result_cta",
+      "shop_back",
+      "map_view",
+    ]));
+
+    const adds = log.filter((e) => e.name === "ingredient_add");
+    expect(adds.map((e) => e.props.item_id).sort()).toEqual(["gin", "tonic_water"]);
+    expect(adds.every((e) => e.props.item_id && !e.props.name && !e.props.item_name)).toBe(true);
+
+    const shopBack = log.filter((e) => e.name === "shop_back").pop();
+    expect(shopBack?.props).toMatchObject({ empty: true, items: 0, recipe_id: "gin_tonic" });
+
+    const resultCtas = log.filter((e) => e.name === "result_cta").map((e) => e.props.cta);
+    expect(resultCtas).toEqual(expect.arrayContaining(["shop", "map"]));
+
+    const mapView = log.filter((e) => e.name === "map_view").pop();
+    expect(mapView?.props?.map_cta_label).toMatch(/Pour Tom Collins/i);
+    expect(mapView?.props?.selected_stage).toBe(2);
+  });
+
+  test("map CTA advances to next unlocked drink after a clear", async ({ page }) => {
+    await seedPlayer(page, { cleared: 1 });
+    await gotoHub(page);
+    await enterStation(page);
+    await pickIngredients(page, ["Gin", "Lemon Juice", "Soda Water", "Sugar Syrup"]);
+    await serveDrink(page);
+    await expect(page.locator("#screen-result.is-active")).toBeVisible({ timeout: 10_000 });
+
+    await page.locator("#btn-result-map").click();
+    await expect(page.locator("#screen-map.is-active")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("#map-path:not([hidden])")).toBeVisible();
+    await expect(page.locator("#btn-map-play")).toContainText(/Pour Bramble/i);
+  });
+
   test("?playtest= tags local analytics and skips Supabase upload", async ({ page }) => {
     const sentEvents = [];
     await page.route(/\/rest\/v1\/events(\?|$)/, async (route) => {

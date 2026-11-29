@@ -2650,6 +2650,7 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 12px;
+  min-height: 0;
 }
 .shop-empty {
   grid-column: 1 / -1;
@@ -2736,6 +2737,7 @@ body {
   justify-content: space-between;
   gap: 12px;
   border-top: 1px solid var(--line);
+  flex: 0 0 auto;
 }
 .shop-cart-info {
   display: flex;
@@ -4682,12 +4684,14 @@ body {
 /* ============================== Debug / testing toolbar ============================== */
 .debug-toolbar {
   position: fixed;
-  left: 148px;
-  top: 6px;
-  bottom: auto;
+  left: 10px;
+  right: auto;
+  top: auto;
+  bottom: 10px;
   z-index: 9999;
   display: flex;
   align-items: center;
+  flex-direction: row;
   gap: 8px;
   font-family: "Inter", system-ui, sans-serif;
   pointer-events: auto;
@@ -4950,17 +4954,24 @@ body {
 }
 .comic-next {
   justify-self: end;
-  width: 40px;
-  padding: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+  width: auto;
+  min-width: 40px;
+  padding: 0 14px 0 16px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
 }
 .comic-next svg {
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   display: block;
-  margin-left: 2px;
+  margin-left: 0;
+  flex: 0 0 auto;
 }
 .comic-dots {
   display: flex;
@@ -5235,12 +5246,14 @@ html[data-qa-rotate-bypass].is-portrait-locked .app {
     width: auto;
   }
   .comic-next {
-    width: 40px;
+    width: auto;
     height: 40px;
+    padding: 0 12px 0 14px;
+    font-size: 13px;
   }
   .comic-next svg {
-    width: 22px;
-    height: 22px;
+    width: 14px;
+    height: 14px;
   }
   .comic-caption {
     padding: 8px 12px 10px;
@@ -5592,10 +5605,23 @@ html[data-qa-rotate-bypass].is-portrait-locked .app {
   }
   /* Keep ingredient chips in a scrollport players can actually reach */
   .game-stage #panel-body {
+    position: relative;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+    scroll-padding-bottom: 28px;
+  }
+  .game-stage #panel-body.has-more-below::after {
+    content: "";
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    display: block;
+    height: 28px;
+    margin-top: -28px;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(12, 8, 4, 0.88));
   }
   .game-stage .ingredient-layout.is-catalog-only {
     min-height: 0;
@@ -5605,6 +5631,7 @@ html[data-qa-rotate-bypass].is-portrait-locked .app {
     height: auto;
     max-height: none;
     overflow: visible;
+    padding-bottom: 20px;
   }
   .cat-group-title {
     margin: 0 0 4px;
@@ -5634,13 +5661,96 @@ html[data-qa-rotate-bypass].is-portrait-locked .app {
     max-height: min(34dvh, 118px);
   }
   .game-stage #screen-game.is-active .game-side .step-nav #btn-next {
-    min-height: 36px;
+    min-height: 34px;
+    font-size: 14px;
+    padding-top: 6px;
+    padding-bottom: 6px;
   }
   .order-ticket-compact .ticket-desc {
     -webkit-line-clamp: 2;
   }
   .game-bar .counter-stage {
     padding-bottom: 28px;
+  }
+  .game-stage #screen-shop.is-active {
+    align-items: stretch;
+    justify-content: stretch;
+    overflow: hidden;
+    padding: 0;
+  }
+  .game-stage #screen-shop .shop-card {
+    max-width: none;
+    max-height: none;
+    height: 100%;
+    width: 100%;
+    border-radius: 0;
+    padding: 6px 8px 0;
+    gap: 4px;
+    overflow: hidden;
+  }
+  .game-stage #screen-shop .shop-head {
+    flex: 0 0 auto;
+    align-items: center;
+  }
+  .game-stage #screen-shop .shop-sub {
+    display: none;
+  }
+  .game-stage #screen-shop .result-name {
+    font-size: 18px;
+    margin: 0;
+  }
+  .game-stage #screen-shop .shop-context {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .game-stage #screen-shop .shop-tabs {
+    flex: 0 0 auto;
+  }
+  .game-stage #screen-shop .shop-tabs .seg-tab {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .game-stage #screen-shop .shop-grid {
+    flex: 1 1 auto;
+    align-content: start;
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .game-stage #screen-shop .shop-item {
+    padding: 8px;
+    gap: 4px;
+    min-height: 0;
+  }
+  .game-stage #screen-shop .shop-item-icon,
+  .game-stage #screen-shop .shop-item-icon-img {
+    width: 28px;
+    height: 28px;
+    font-size: 22px;
+  }
+  .game-stage #screen-shop .shop-item-blurb {
+    display: none;
+  }
+  .game-stage #screen-shop .shop-item-kind {
+    display: none;
+  }
+  .game-stage #screen-shop .shop-add-btn {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .game-stage #screen-shop .shop-cart {
+    position: relative;
+    bottom: auto;
+    margin: 0 -8px 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--panel);
+    z-index: 2;
   }
 }
 

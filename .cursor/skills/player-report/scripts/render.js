@@ -567,6 +567,10 @@ function renderDay(report) {
         ["Shop opens", fmt(side.shop_open || 0)],
         ["Shop items added", fmt(side.shop_add_item || 0)],
         ["Shop demo checkouts", fmt(side.shop_checkout || 0)],
+        ["Shop backs (empty)", fmt(side.shop_back_empty || 0)],
+        ["Ingredient adds", fmt(side.ingredient_add || 0)],
+        ["Catalog category reveals", fmt(side.catalog_category_reveal || 0)],
+        ["Result CTAs", fmt(side.result_cta || 0)],
         ["Shared to Community", fmt(side.community_share || 0)],
       ]
     )
@@ -987,6 +991,10 @@ function renderDayHtml(report, history, day) {
         ["Shop opens", escapeHtml(fmt(side.shop_open || 0))],
         ["Shop items added", escapeHtml(fmt(side.shop_add_item || 0))],
         ["Shop demo checkouts", escapeHtml(fmt(side.shop_checkout || 0))],
+        ["Shop backs (empty)", escapeHtml(fmt(side.shop_back_empty || 0))],
+        ["Ingredient adds", escapeHtml(fmt(side.ingredient_add || 0))],
+        ["Catalog category reveals", escapeHtml(fmt(side.catalog_category_reveal || 0))],
+        ["Result CTAs", escapeHtml(fmt(side.result_cta || 0))],
         ["Shared to Community", escapeHtml(fmt(side.community_share || 0))],
       ]
     )
@@ -1156,8 +1164,13 @@ function renderAnalyticsMarkdown() {
     "| intro_complete | Last panel done | panels | Story finish |",
     "| hub_view | Home becomes active | cleared, unlocked_modes | Home reach |",
     "| hub_cta | Any home button | cta: journey, mix, endless, training, cotd, badges, help, settings, profile | What they tap |",
-    "| map_view | Map shown | venue_id, frontier | Map friction |",
+    "| map_view | Map shown | venue_id, frontier_stage, selected_stage, map_cta_label | Map friction / sticky CTA |",
     "| map_drink_tap | Path node | recipe_id, venue_id, locked | Replay vs frontier |",
+    "| ingredient_add | Catalog tap adds item | item_id, guess, n, mode, recipe_id | Recipe discovery |",
+    "| ingredient_remove | Catalog tap / × removes item | item_id, guess, n, mode, recipe_id | Second thoughts |",
+    "| catalog_category_reveal | Below-fold category scrolled into view | category, via_scroll, recipe_id | Buried syrups/mixers |",
+    "| result_cta | Result action | cta: next\\|map\\|shop\\|retry, stars, recipe_id | Post-serve path |",
+    "| shop_back | Leave shop | items, empty, recipe_id, return_to | Bounce vs browse |",
     "| drink_abandoned | Leave station without serve | last_step, reason, duration_ms, mode, recipe_id | Station leak |",
     "| menu_return | Back to the home screen | from, mode | Where they left |",
     "| cotd_started | Cocktail of the Day load | recipe_id, already_done_today | Daily hook |",
@@ -1175,11 +1188,9 @@ function renderAnalyticsMarkdown() {
     "| modes_unlocked | Fired once at 5 clears |",
     "| badge_unlock | Too rare to be a north star |",
     "| ticket_flip | Are people reading the recipe? |",
-    "| result_cta | Retry vs Next vs Shop vs Quit after judges |",
     "| community_view | Feed opened. Always split by underage |",
     "| community_like | Sharing health |",
     "| leaderboard_view | Vanity vs return |",
-    "| shop_add_item | Which catalog rows get tapped |",
     "| boot_ready | First-session length is lying if boot is 8s |",
     "| rotate_lock_shown | Portrait gate |",
     "| client_error | name + message_hash only. Never stack traces with player input |",
@@ -1318,7 +1329,10 @@ function renderAnalyticsHtml() {
         ["stage_result", "Serve", "Quality, aha"],
         ["training_started / endless_started / mixologist_started", "Hub modes", "After unlock"],
         ["mixologist_result", "Invent + serve (score, verdict, family)", "Sandbox quality"],
-        ["shop_open / shop_checkout", "Demo shop", "Demand, not revenue"],
+        ["shop_open / shop_add_item / shop_checkout / shop_back", "Demo shop", "Demand, bounce, not revenue"],
+        ["ingredient_add / ingredient_remove", "Catalog taps (item_id only)", "Recipe discovery"],
+        ["catalog_category_reveal", "Below-fold category scrolled into view", "Buried mixers/syrups"],
+        ["result_cta", "next / map / shop / retry", "Post-serve path"],
         ["community_share", "Share invention", "Sharing"],
       ]
     )
@@ -1332,7 +1346,7 @@ function renderAnalyticsHtml() {
         ["splash_continue", "Enter tap on splash", "Title drop-off"],
         ["intro_start / skip / complete", "Comic", "Is the comic a leak?"],
         ["hub_view / hub_cta", "Home screen", "What they tap"],
-        ["map_view / map_drink_tap", "Map", "Map friction"],
+        ["map_view / map_drink_tap", "Map (selected_stage + map_cta_label)", "Map friction / sticky CTA"],
         ["drink_abandoned", "Leave without serving", "Station leak"],
         ["menu_return", "Back to home", "Where they left"],
         ["cotd_started / training_complete / endless_over", "Side modes", "Did those loops work?"],
@@ -1341,7 +1355,7 @@ function renderAnalyticsHtml() {
   );
   parts.push("<h2>Phase 2 — later</h2>");
   parts.push(
-    "<p>venue_complete, modes_unlocked, badge_unlock, ticket_flip, result_cta, community_view/like, leaderboard_view, shop_add_item, boot_ready, rotate_lock_shown, client_error. Add only once first-serve and next-day return are visible every morning.</p>"
+    "<p>venue_complete, modes_unlocked, badge_unlock, ticket_flip, community_view/like, leaderboard_view, boot_ready, rotate_lock_shown, client_error. Add only once first-serve and next-day return are visible every morning.</p>"
   );
   parts.push("<h2>Do not log</h2>");
   parts.push(

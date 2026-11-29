@@ -632,6 +632,8 @@ function beginDrink() {
   drinkOpen = true;
   drinkStartedAt = Date.now();
   stepsBack = 0;
+  revealedCatalogCats = new Set();
+  disconnectCatalogRevealObserver();
 }
 
 function trackDrinkStarted(extra = {}) {
@@ -723,7 +725,10 @@ function trackMapView() {
   const venue = (typeof focusedVenue === "function" && focusedVenue())
     || (typeof currentHubVenue === "function" && currentHubVenue())
     || null;
-  const key = `${(venue && venue.id) || ""}:${mapStep}`;
+  const ctaEl = $("#btn-map-play");
+  const ctaLabel = ctaEl ? (ctaEl.textContent || "").trim() || null : null;
+  const selected = selectedStageIndex == null ? null : selectedStageIndex + 1;
+  const key = `${(venue && venue.id) || ""}:${mapStep}:${selected}:${ctaLabel || ""}`;
   if (key === lastMapViewKey) return;
   lastMapViewKey = key;
   let frontier = 1;
@@ -732,6 +737,16 @@ function trackMapView() {
     venue_id: venue && venue.id ? venue.id : null,
     step: mapStep,
     frontier_stage: frontier,
+    selected_stage: selected,
+    map_cta_label: ctaLabel,
+  });
+}
+
+function trackResultCta(cta) {
+  track("result_cta", {
+    ...drinkContext(),
+    cta,
+    stars: lastResult ? lastResult.stars : null,
   });
 }
 
@@ -1730,6 +1745,14 @@ function defaultStageForVenue(venue) {
   return Math.min(Math.max(getMap().cleared || 0, range.start), range.end);
 }
 
+/** After a successful clear, point the map CTA at the next unfinished drink. */
+function mapStageAfterResult(venue) {
+  if (lastResult && lastResult.stars >= 1 && state.mode === "campaign") {
+    return defaultStageForVenue(venue || venueForStage(state.stage).venue);
+  }
+  return state.stage;
+}
+
 function setMapStep(step) {
   mapStep = step === "path" ? "path" : "hero";
   const stage = $("#map-stage");
@@ -1981,6 +2004,7 @@ function renderMap(opts = {}) {
   if (!$("#map-hero") || !$("#map-path")) return;
   const prevStep = mapStep;
   const prevVenue = selectedVenueId;
+  const prevSelected = selectedStageIndex;
   const pool = drinkPool();
   const map = getMap();
   const cleared = map.cleared || 0;
@@ -2024,7 +2048,11 @@ function renderMap(opts = {}) {
   }
 
   const onMap = $("#screen-map")?.classList.contains("is-active");
-  if (onMap && (mapStep !== prevStep || selectedVenueId !== prevVenue)) {
+  if (onMap && (
+    mapStep !== prevStep
+    || selectedVenueId !== prevVenue
+    || selectedStageIndex !== prevSelected
+  )) {
     lastMapViewKey = "";
     trackMapView();
   }
@@ -3432,6 +3460,7 @@ function appendCatalogGroups(el, list, added) {
   cats.forEach((cat) => {
     const group = document.createElement("div");
     group.className = "cat-group";
+    group.dataset.cat = cat;
     group.innerHTML = `<p class="cat-group-title">${cat}</p>`;
     const items = document.createElement("div");
     items.className = "cat-items";
@@ -3440,6 +3469,49 @@ function appendCatalogGroups(el, list, added) {
     });
     group.appendChild(items);
     el.appendChild(group);
+  });
+}
+
+let revealedCatalogCats = new Set();
+let catalogRevealObserver = null;
+
+function disconnectCatalogRevealObserver() {
+  if (catalogRevealObserver) {
+    catalogRevealObserver.disconnect();
+    catalogRevealObserver = null;
+  }
+}
+
+function syncCatalogScrollCue() {
+  const body = $("#panel-body");
+  if (!body) return;
+  const more = body.scrollHeight > body.clientHeight + 4;
+  const atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 6;
+  body.classList.toggle("has-more-below", more && !atEnd);
+}
+
+function wireCatalogCategoryReveal() {
+  disconnectCatalogRevealObserver();
+  const body = $("#panel-body");
+  const el = $("#ingredient-catalog");
+  if (!body || !el || typeof IntersectionObserver !== "function") return;
+  catalogRevealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting || entry.intersectionRatio < 0.35) return;
+      const cat = entry.target && entry.target.dataset ? entry.target.dataset.cat : null;
+      if (!cat || revealedCatalogCats.has(cat)) return;
+      revealedCatalogCats.add(cat);
+      // Above-fold categories on first paint are not friction — only log scroll reveals.
+      if (body.scrollTop <= 2) return;
+      track("catalog_category_reveal", {
+        ...drinkContext(),
+        category: cat,
+        via_scroll: 1,
+      });
+    });
+  }, { root: body, threshold: [0.35, 0.6] });
+  el.querySelectorAll(".cat-group[data-cat]").forEach((group) => {
+    catalogRevealObserver.observe(group);
   });
 }
 
@@ -3463,6 +3535,15 @@ function fillCatalog() {
   if (open) {
     requestAnimationFrame(() => open.scrollIntoView({ block: "nearest", inline: "nearest" }));
   }
+  const body = $("#panel-body");
+  if (body && !body.dataset.catalogScrollBound) {
+    body.dataset.catalogScrollBound = "1";
+    body.addEventListener("scroll", syncCatalogScrollCue, { passive: true });
+  }
+  requestAnimationFrame(() => {
+    syncCatalogScrollCue();
+    wireCatalogCategoryReveal();
+  });
 }
 
 function fillBuildList() {
@@ -3530,6 +3611,12 @@ function addIngredient(id) {
   }
   state.build.ingredients.push({ id, amount });
   if (!isGuessMode()) state.editingIngredientId = id;
+  track("ingredient_add", {
+    ...drinkContext(),
+    item_id: id,
+    guess: isGuessMode() ? 1 : 0,
+    n: state.build.ingredients.length,
+  });
   fillCatalog();
   fillBuildList();
   const afterFrac = g ? computeLiquid(g).fillFrac : beforeFrac;
@@ -3556,11 +3643,18 @@ function selectIngredientForEdit(id) {
 }
 
 function removeIngredient(id) {
+  if (!state.build.ingredients.some((i) => i.id === id)) return;
   const g = currentGlass();
   const beforeFrac = g ? computeLiquid(g).fillFrac : 0;
   state.build.ingredients = state.build.ingredients.filter((i) => i.id !== id);
   if (state.editingIngredientId === id) state.editingIngredientId = null;
   state.mixed = false;
+  track("ingredient_remove", {
+    ...drinkContext(),
+    item_id: id,
+    guess: isGuessMode() ? 1 : 0,
+    n: state.build.ingredients.length,
+  });
   fillCatalog();
   fillBuildList();
   const afterFrac = g ? computeLiquid(g).fillFrac : 0;
@@ -4444,14 +4538,39 @@ function serve() {
 
 // Customer reaction line based on how good the drink was.
 const REACTIONS = {
-  good: ["Perfect — you're an artist!", "Wow, exactly right.", "Best {drink} I've had in ages!", "Flawless. Keep the change!"],
-  ok: ["Not bad at all.", "That'll do nicely, thanks.", "Pretty good, cheers!", "Yeah, I'd order that again."],
-  bad: ["Hmm… this isn't quite right.", "That's not what I ordered…", "I'll, uh, drink it I guess.", "Did you read the order?"],
+  good: [
+    "Perfect — you're an artist!",
+    "Wow, exactly right.",
+    "Best {drink} I've had in ages!",
+    "Flawless. Keep the change!",
+    "That {drink} sings — another round?",
+    "Spot on. You've got the touch.",
+    "Crisp, cold, and correct. Cheers!",
+  ],
+  ok: [
+    "Not bad at all.",
+    "That'll do nicely, thanks.",
+    "Pretty good, cheers!",
+    "Yeah, I'd order that again.",
+    "Solid pour — I'll take it.",
+  ],
+  bad: [
+    "Hmm… this isn't quite right.",
+    "That's not what I ordered…",
+    "I'll, uh, drink it I guess.",
+    "Did you read the order?",
+  ],
 };
+let lastReactionLine = "";
 function reactionFor(stars, drinkName, feedback) {
   const missed = (feedback || []).some((f) => f.kind === "bad");
   const pool = (missed || stars < 1) ? REACTIONS.bad : stars === 3 ? REACTIONS.good : REACTIONS.ok;
-  return pool[Math.floor(Math.random() * pool.length)].replace("{drink}", drinkName);
+  const choices = pool.length > 1
+    ? pool.filter((line) => line !== lastReactionLine)
+    : pool;
+  const line = choices[Math.floor(Math.random() * choices.length)];
+  lastReactionLine = line;
+  return line.replace("{drink}", drinkName);
 }
 
 // ============================ Mixologist mode ============================
@@ -5186,12 +5305,20 @@ document.addEventListener("keydown", (e) => {
 });
 $("#btn-result-map").addEventListener("click", () => {
   Sound.click();
+  trackResultCta("map");
   const stop = venueForStage(state.stage);
-  renderMap({ step: "path", openVenueId: stop.venue.id, stageIndex: state.stage });
+  const stageIndex = mapStageAfterResult(stop.venue);
+  const focus = venueForStage(stageIndex);
+  renderMap({
+    step: "path",
+    openVenueId: focus.venue.id,
+    stageIndex,
+  });
   showScreen("screen-map");
 });
 $("#btn-result-shop").addEventListener("click", () => {
   Sound.click();
+  trackResultCta("shop");
   const recipe = currentRecipe();
   if (recipe) openShop(recipe);
 });
@@ -5220,6 +5347,7 @@ $("#btn-retry").addEventListener("click", () => {
     extraShiftContinue();
     return;
   }
+  trackResultCta("retry");
   const retry = $("#btn-retry");
   if (retry) retry.disabled = false;
   if (state.mode === "training") {
@@ -5245,6 +5373,7 @@ $("#btn-retry").addEventListener("click", () => {
 });
 
 $("#btn-next-stage").addEventListener("click", () => {
+  trackResultCta("next");
   lastResult = null;
   if (state.mode === "training") {
     // Graduate into the journey map.
@@ -5591,6 +5720,15 @@ function rememberSecondaryReturn() {
   }
 }
 function backFromSecondary() {
+  if ($("#screen-shop")?.classList.contains("is-active")) {
+    const items = Object.keys(shopCart).length;
+    track("shop_back", {
+      items,
+      empty: items === 0,
+      recipe_id: shopScopeRecipe && shopScopeRecipe.id ? shopScopeRecipe.id : null,
+      return_to: secondaryReturn || "screen-start",
+    });
+  }
   const dest = secondaryReturn || "screen-start";
   if (dest === "screen-start") {
     returnToMenu(MENU_FROM[lastScreenId] || "overlay");

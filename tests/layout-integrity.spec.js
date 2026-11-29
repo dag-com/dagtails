@@ -230,6 +230,53 @@ test.describe("layout integrity", () => {
     expect(report.reachable, JSON.stringify(report)).toBe(true);
   });
 
+  test("short landscape shop keeps Add to cart above checkout", async ({ page }) => {
+    await seedPlayer(page, { cleared: 0 });
+    await gotoHub(page);
+    await enterStation(page);
+    await pickIngredients(page, ["Gin", "Tonic Water"]);
+    await serveDrink(page);
+    await page.locator("#btn-result-shop").click();
+    await expect(page.locator("#screen-shop.is-active")).toBeVisible({ timeout: 10_000 });
+
+    const report = await page.evaluate(() => {
+      const grid = document.querySelector("#shop-grid");
+      const cart = document.querySelector("#shop-cart");
+      const checkout = document.querySelector("#btn-shop-checkout");
+      const adds = [...document.querySelectorAll("#shop-grid .shop-add-btn")];
+      if (!grid || !cart || !checkout || !adds.length) {
+        return { ok: false, missing: true };
+      }
+      const gr = grid.getBoundingClientRect();
+      const cr = cart.getBoundingClientRect();
+      const xr = checkout.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // Prefer an Add button that intersects the grid viewport.
+      const visible = adds.find((btn) => {
+        const r = btn.getBoundingClientRect();
+        return r.bottom > gr.top + 4 && r.top < gr.bottom - 4;
+      }) || adds[0];
+      const ar = visible.getBoundingClientRect();
+      return {
+        ok: true,
+        gridAboveCart: gr.bottom <= cr.top + 3,
+        addAboveCart: ar.bottom <= cr.top + 3,
+        addInGrid: ar.bottom <= gr.bottom + 3 && ar.top >= gr.top - 3,
+        cartInView: cr.bottom <= vh + 2 && cr.top >= -2,
+        checkoutInView: xr.bottom <= vh + 2,
+        addVisible: ar.height > 8 && ar.width > 8,
+      };
+    });
+
+    expect(report.missing, JSON.stringify(report)).toBeFalsy();
+    expect(report.gridAboveCart, JSON.stringify(report)).toBe(true);
+    expect(report.addAboveCart, JSON.stringify(report)).toBe(true);
+    expect(report.addInGrid, JSON.stringify(report)).toBe(true);
+    expect(report.cartInView, JSON.stringify(report)).toBe(true);
+    expect(report.checkoutInView, JSON.stringify(report)).toBe(true);
+    expect(report.addVisible, JSON.stringify(report)).toBe(true);
+  });
+
   test("result actions stay tappable after serve", async ({ page }) => {
     await seedPlayer(page, { cleared: 0 });
     await gotoHub(page);

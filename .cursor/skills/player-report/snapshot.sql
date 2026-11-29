@@ -346,6 +346,12 @@ select jsonb_build_object(
     'shop_open', (select count(*)::int from play where name = 'shop_open'),
     'shop_add_item', (select count(*)::int from play where name = 'shop_add_item'),
     'shop_checkout', (select count(*)::int from play where name = 'shop_checkout'),
+    'shop_back', (select count(*)::int from play where name = 'shop_back'),
+    'shop_back_empty', (select count(*)::int from play where name = 'shop_back' and (props->>'empty') in ('true','1')),
+    'ingredient_add', (select count(*)::int from play where name = 'ingredient_add'),
+    'ingredient_remove', (select count(*)::int from play where name = 'ingredient_remove'),
+    'catalog_category_reveal', (select count(*)::int from play where name = 'catalog_category_reveal'),
+    'result_cta', (select count(*)::int from play where name = 'result_cta'),
     'community_share', (select count(*)::int from play where name = 'community_share')
   ),
   'platforms', coalesce((
