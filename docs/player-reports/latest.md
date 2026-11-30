@@ -3,11 +3,11 @@
 
 **Most recorded play is automated testing, not testers**
 
-Source: live game events · 2026-08-04 to 2026-11-29 (UTC) · pulled 2026-11-29T18:34:30Z
+Source: live game events · 2026-08-04 to 2026-11-30 (UTC) · pulled 2026-11-30T19:49:02Z
 
 ## At a glance
 
-- **Opened the game:** 2,532
+- **Opened the game:** 2,536
 - **Finished a drink:** 568
 - **Left without serving:** 7
 - **Signed-in players:** 80
@@ -63,7 +63,8 @@ Source: live game events · 2026-08-04 to 2026-11-29 (UTC) · pulled 2026-11-29T
 | 2026-11-24 | 2 | 3 | 2 | Quiet / possible people |
 | 2026-11-25 | 0 | 0 | 0 | Quiet / possible people |
 | 2026-11-28 | 2 | 0 | 0 | Quiet / possible people |
-| 2026-11-29 | 1 | 0 | 0 | Quiet / possible people |
+| 2026-11-29 | 3 | 0 | 0 | Quiet / possible people |
+| 2026-11-30 | 2 | 0 | 0 | Quiet / possible people |
 
 ## Did they finish the drink?
 
@@ -232,6 +233,10 @@ Drink families they invented:
 | Shop opens | 5 |
 | Shop items added | 0 |
 | Shop demo checkouts | 2 |
+| Shop backs (empty) | 0 |
+| Ingredient adds | 0 |
+| Catalog category reveals | 0 |
+| Result CTAs | 0 |
 | Shared to Community | 1 |
 
 ## What this means
