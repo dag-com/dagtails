@@ -3,7 +3,7 @@
 
 **Most recorded play is automated testing, not testers**
 
-Source: live game events · 2026-08-04 to 2026-11-30 (UTC) · pulled 2026-12-07T20:21:06Z
+Source: live game events · 2026-08-04 to 2026-11-30 (UTC) · pulled 2026-12-08T19:11:22Z
 
 ## At a glance
 
