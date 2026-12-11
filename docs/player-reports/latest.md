@@ -3,11 +3,11 @@
 
 **Most recorded play is automated testing, not testers**
 
-Source: live game events · 2026-08-04 to 2026-11-30 (UTC) · pulled 2026-12-10T23:39:24Z
+Source: live game events · 2026-08-04 to 2026-12-11 (UTC) · pulled 2026-12-11T23:59:53Z
 
 ## At a glance
 
-- **Opened the game:** 2,536
+- **Opened the game:** 2,539
 - **Finished a drink:** 568
 - **Left without serving:** 7
 - **Signed-in players:** 80
@@ -65,6 +65,7 @@ Source: live game events · 2026-08-04 to 2026-11-30 (UTC) · pulled 2026-12-10T
 | 2026-11-28 | 2 | 0 | 0 | Quiet / possible people |
 | 2026-11-29 | 3 | 0 | 0 | Quiet / possible people |
 | 2026-11-30 | 2 | 0 | 0 | Quiet / possible people |
+| 2026-12-11 | 3 | 0 | 0 | Quiet / possible people |
 
 ## Did they finish the drink?
 
