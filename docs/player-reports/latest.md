@@ -3,7 +3,7 @@
 
 **Most recorded play is automated testing, not testers**
 
-Source: live game events · 2026-08-04 to 2026-12-11 (UTC) · pulled 2026-12-11T23:59:53Z
+Source: live game events · 2026-08-04 to 2026-12-12 (UTC) · pulled 2026-12-12T22:49:42Z
 
 ## At a glance
 
@@ -66,6 +66,7 @@ Source: live game events · 2026-08-04 to 2026-12-11 (UTC) · pulled 2026-12-11T
 | 2026-11-29 | 3 | 0 | 0 | Quiet / possible people |
 | 2026-11-30 | 2 | 0 | 0 | Quiet / possible people |
 | 2026-12-11 | 3 | 0 | 0 | Quiet / possible people |
+| 2026-12-12 | 0 | 0 | 0 | Quiet / possible people |
 
 ## Did they finish the drink?
 
