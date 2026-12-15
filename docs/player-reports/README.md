@@ -6,12 +6,13 @@ Plain-language snapshots of how people play DAG Tails. Updated daily by GitHub A
 
 **Tracking spec** (what we log, not today’s numbers): [analytics.md](./analytics.md) · public page [analytics.html](https://dag-com.github.io/dagtails/player-reports/analytics.html)
 
-**Latest:** [2026-12-13](./2026-12-13.md) · also [latest.md](./latest.md)
+**Latest:** [2026-12-15](./2026-12-15.md) · also [latest.md](./latest.md)
 
 ## History
 
 | Date (UTC) | Headline |
 | --- | --- |
+| [2026-12-15](./2026-12-15.md) | Most recorded play is automated testing, not testers |
 | [2026-12-13](./2026-12-13.md) | Most recorded play is automated testing, not testers |
 | [2026-12-12](./2026-12-12.md) | Most recorded play is automated testing, not testers |
 | [2026-12-11](./2026-12-11.md) | Most recorded play is automated testing, not testers |
